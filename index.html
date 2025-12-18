@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnChiKo - Изучение языков</title>
+    
+    <!-- Vue.js и Vuetify -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@6.x/css/materialdesignicons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/vuetify@2.x/dist/vuetify.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/vuetify@2.x/dist/vuetify.js"></script>
+    
+    <!-- Анимации -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <!-- Наши стили -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Компонент шапки -->
+        <app-header 
+            :drawer.sync="drawer"
+            :current-page="currentPage"
+            :user="user"
+            @change-page="changePage"
+            @toggle-drawer="drawer = !drawer"
+            @logout="logout">
+        </app-header>
+        
+        <!-- Основной контент -->
+        <div class="spaced-container">
+            <transition name="fade" mode="out-in">
+                <!-- Главная -->
+                <home-page 
+                    v-if="currentPage === 'home'"
+                    key="home"
+                    :languages="languages"
+                    :user="user"
+                    @select-language="selectLanguage">
+                </home-page>
+                
+                <!-- Детали языка -->
+                <language-detail 
+                    v-else-if="currentPage === 'language-detail'"
+                    key="language-detail"
+                    :language-id="selectedLanguageId"
+                    :languages="languages"
+                    :user="user"
+                    @back="currentPage = 'home'"
+                    @start-lesson="startLesson">
+                </language-detail>
+                
+                <!-- Детали урока -->
+                <lesson-detail 
+                    v-else-if="currentPage === 'lesson-detail'"
+                    key="lesson-detail"
+                    :lesson="selectedLesson"
+                    :language-id="selectedLanguageId"
+                    :user="user"
+                    @back="currentPage = 'language-detail'"
+                    @complete-lesson="completeLesson">
+                </lesson-detail>
+                
+                <!-- Словарь -->
+                <dictionary-page 
+                    v-else-if="currentPage === 'dictionary'"
+                    key="dictionary"
+                    :languages="languages">
+                </dictionary-page>
+                
+                <!-- Упражнения -->
+                <exercises-page 
+                    v-else-if="currentPage === 'exercises'"
+                    key="exercises"
+                    :languages="languages"
+                    @update-points="updateUserPoints">
+                </exercises-page>
+                
+                <!-- Прогресс -->
+                <progress-page 
+                    v-else-if="currentPage === 'progress'"
+                    key="progress"
+                    :languages="languages"
+                    :user="user">
+                </progress-page>
+                
+                <!-- Профиль -->
+                <profile-page 
+                    v-else-if="currentPage === 'profile'"
+                    key="profile"
+                    :user="user"
+                    @update-user="updateUser">
+                </profile-page>
+            </transition>
+        </div>
+        
+        <!-- Уведомления -->
+        <div class="notification-container">
+            <transition-group name="slide" tag="div">
+                <v-alert
+                    v-for="notification in notifications"
+                    :key="notification.id"
+                    :type="notification.type"
+                    :icon="notification.icon"
+                    dense
+                    class="notification-alert"
+                    v-show="notification.show"
+                >
+                    {{ notification.message }}
+                </v-alert>
+            </transition-group>
+        </div>
+    </div>
+
+    <!-- Подключаем данные -->
+    <script src="data.js"></script>
+    
+    <!-- Подключаем компоненты -->
+    <script src="components/Header.js"></script>
+    <script src="components/Home.js"></script>
+    <script src="components/LanguageDetail.js"></script>
+    <script src="components/LessonDetail.js"></script>
+    <script src="components/Dictionary.js"></script>
+    <script src="components/Exercises.js"></script>
+    <script src="components/Progress.js"></script>
+    <script src="components/Profile.js"></script>
+    
+    <!-- Подключаем основное приложение -->
+    <script src="app.js"></script>
+</body>
+</html>
